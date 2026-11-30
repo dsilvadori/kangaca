@@ -10,6 +10,7 @@ import Cta from '../Cta.astro';
 const tipos = [
   { valor: 'Confraternização da empresa', rotulo: 'Empresa' },
   { valor: 'Confraternização de amigos ou família', rotulo: 'Amigos ou família' },
+  { valor: 'Ceia de Natal', rotulo: 'Ceia de Natal' },
   { valor: 'Outro', rotulo: 'Outro' },
 ];
 const locais = [
@@ -26,7 +27,7 @@ const locais = [
   </div>
 
   <fieldset class="campo" aria-describedby="ev-tipo-erro">
-    <legend>A confraternização é de quem?</legend>
+    <legend>Qual é a ocasião?</legend>
     <div class="opcoes">
       {
         tipos.map((t, i) => (
