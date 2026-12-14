@@ -60,6 +60,8 @@ function doPost(e) {
   const token = PropertiesService.getScriptProperties().getProperty('TOKEN');
   if (!token || dados.token !== token) return resposta({ ok: false, erro: 'token' });
 
+  if (dados.pedido) return gravarPedido(dados.pedido);
+
   const lead = dados.lead || {};
   if (!/^55\d{10,11}$/.test(String(lead.whatsapp)) || !/^\d{4}-\d{2}-\d{2}$/.test(String(lead.data))) {
     return resposta({ ok: false, erro: 'dados' });
@@ -137,6 +139,101 @@ function origem(lead) {
 function seguro(valor) {
   const texto = String(valor == null ? '' : valor);
   return /^[=+\-@]/.test(texto) ? `'${texto}` : texto;
+}
+
+/* ---------- Pedidos da Ceia de Encontros (Natal & Réveillon) ---------- */
+
+const ABA_PEDIDOS = 'Pedidos Ceia';
+const STATUS_PEDIDO = ['Aguardando sinal', 'Sinal pago', 'Retirado', 'Cancelado'];
+const COLUNAS_PEDIDO = [
+  'Recebido em', 'Status', 'Código', 'Nome', 'WhatsApp', 'Ocasião', 'Retirada', 'Horário', 'Itens',
+  'Total (R$)', 'Sinal 50% (R$)', 'Restante (R$)', 'Observações', 'Anotações', 'Origem', 'Página',
+  'gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
+];
+
+/** Cria a aba de pedidos na primeira vez. Pode rodar de novo pelo editor sem perder dados. */
+function prepararPedidos() {
+  const planilha = SpreadsheetApp.getActiveSpreadsheet();
+  const aba = planilha.getSheetByName(ABA_PEDIDOS) || planilha.insertSheet(ABA_PEDIDOS, 0);
+  aba.getRange(1, 1, 1, COLUNAS_PEDIDO.length).setValues([COLUNAS_PEDIDO]).setFontWeight('bold').setBackground('#f3e9dc');
+  aba.setFrozenRows(1);
+  aba.setFrozenColumns(4);
+
+  const linhas = aba.getMaxRows() - 1;
+  aba.getRange(2, 1, linhas, 1).setNumberFormat('dd/mm/yyyy hh:mm');
+  aba.getRange(2, 7, linhas, 1).setNumberFormat('dd/mm/yyyy');
+  aba.getRange(2, 10, linhas, 3).setNumberFormat('"R$" #,##0.00');
+  aba.getRange(2, 2, linhas, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(STATUS_PEDIDO, true).setAllowInvalid(false).build(),
+  );
+  aba.getRange(2, 9, linhas, 1).setWrap(true);
+  aba.getRange(2, 13, linhas, 2).setWrap(true);
+  [140, 130, 90, 160, 150, 140, 100, 110, 420, 100, 110, 110, 240, 240, 150, 160].forEach((largura, i) =>
+    aba.setColumnWidth(i + 1, largura),
+  );
+
+  const cores = { 'Aguardando sinal': '#fde2d4', 'Sinal pago': '#d6f0dd', Retirado: '#e3ecfb', Cancelado: '#e8e8e8' };
+  const statusRange = aba.getRange(2, 2, linhas, 1);
+  aba.setConditionalFormatRules(
+    Object.entries(cores).map(([valor, cor]) =>
+      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(valor).setBackground(cor).setRanges([statusRange]).build(),
+    ),
+  );
+  return aba;
+}
+
+function gravarPedido(pedido) {
+  if (!/^55\d{10,11}$/.test(String(pedido.whatsapp)) || !/^\d{4}-\d{2}-\d{2}$/.test(String(pedido.retirada))) {
+    return resposta({ ok: false, erro: 'dados' });
+  }
+
+  const trava = LockService.getScriptLock();
+  trava.waitLock(10000);
+  try {
+    const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ABA_PEDIDOS) || prepararPedidos();
+    const [ano, mes, dia] = pedido.retirada.split('-').map(Number);
+    aba.appendRow([
+      new Date(),
+      'Aguardando sinal',
+      seguro(pedido.codigo),
+      seguro(pedido.nome),
+      '', // WhatsApp: entra abaixo como link
+      seguro(pedido.ocasiao),
+      new Date(ano, mes - 1, dia, 12),
+      seguro(pedido.horario),
+      seguro(pedido.itens),
+      Number(pedido.total),
+      Number(pedido.sinal),
+      Number(pedido.restante),
+      seguro(pedido.observacoes),
+      '',
+      origem(pedido),
+      seguro(pedido.pagina),
+      seguro(pedido.gclid),
+      seguro(pedido.gbraid),
+      seguro(pedido.wbraid),
+      seguro(pedido.utm_source),
+      seguro(pedido.utm_medium),
+      seguro(pedido.utm_campaign),
+      seguro(pedido.utm_term),
+      seguro(pedido.utm_content),
+    ]);
+
+    const primeiroNome = String(pedido.nome).split(/\s+/)[0];
+    const mensagem =
+      `Olá, ${primeiroNome}! Aqui é do Kangaça. Recebemos o pedido ${pedido.codigo} ` +
+      `(${String(pedido.ocasiao).toLowerCase()}, retirada ${dia}/${mes} das ${pedido.horario}). ` +
+      `O sinal de 50% fica em R$ ${Number(pedido.sinal).toFixed(2).replace('.', ',')}. Segue a chave Pix:`;
+    aba.getRange(aba.getLastRow(), 5).setRichTextValue(
+      SpreadsheetApp.newRichTextValue()
+        .setText(telefone(pedido.whatsapp))
+        .setLinkUrl(`https://wa.me/${pedido.whatsapp}?text=${encodeURIComponent(mensagem)}`)
+        .build(),
+    );
+  } finally {
+    trava.releaseLock();
+  }
+  return resposta({ ok: true });
 }
 
 function resposta(corpo) {

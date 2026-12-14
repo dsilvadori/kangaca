@@ -5,8 +5,10 @@ import { whatsappLink, type Motivo } from '../lib/whatsapp';
 interface Props {
   /** Em página de anúncio: a barra do celular vira "Pedir orçamento" + WhatsApp com a mensagem da campanha. */
   motivo?: Motivo;
+  /** A página tem a própria barra fixa no celular. */
+  semBarra?: boolean;
 }
-const { motivo } = Astro.props;
+const { motivo, semBarra = false } = Astro.props;
 ---
 
 <a
@@ -22,7 +24,7 @@ const { motivo } = Astro.props;
 </a>
 
 {
-  motivo ? (
+  semBarra ? null : motivo ? (
     <div class="barra" data-barra>
       <a class="btn btn--primario" href="#orcamento" data-cta={motivo} data-local="barra">Pedir orçamento</a>
       <a class="btn btn--contorno" href={whatsappLink(motivo)} target="_blank" rel="noopener" data-cta={motivo} data-local="barra">

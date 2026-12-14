@@ -21,10 +21,12 @@ export function rastrearWhatsapp(cta: string, local: string) {
   }
 }
 
-export function rastrearLead() {
-  window.fbq?.('track', 'Lead');
+/** Envio de formulário. `valor` (R$) vai junto quando o pedido já tem preço, como na ceia. */
+export function rastrearLead(valor?: number) {
+  const comValor = valor ? { value: valor, currency: 'BRL' } : {};
+  window.fbq?.('track', 'Lead', comValor);
   if (window.gtag && ga4Ativo()) {
-    window.gtag('event', 'generate_lead', { transport_type: 'beacon' });
+    window.gtag('event', 'generate_lead', { ...comValor, transport_type: 'beacon' });
   }
 }
 

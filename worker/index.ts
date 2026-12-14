@@ -3,6 +3,7 @@
  * só /api/* e /whatsapp passam por aqui (veja run_worker_first no wrangler.jsonc).
  */
 import { receberLead } from './leads';
+import { receberPedido } from './pedidos';
 import { abrirWhatsapp, foraDoBrasil } from './whatsapp';
 
 export default {
@@ -19,6 +20,12 @@ export default {
       // Pedidos de fora do Brasil não vão para a planilha.
       if (foraDoBrasil(pais)) return Response.json({ erro: 'pais' }, { status: 403 });
       return receberLead(request, env);
+    }
+
+    if (pathname === '/api/pedidos') {
+      if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
+      if (foraDoBrasil(pais)) return Response.json({ erro: 'pais' }, { status: 403 });
+      return receberPedido(request, env);
     }
 
     return env.ASSETS.fetch(request);

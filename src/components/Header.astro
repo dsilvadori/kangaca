@@ -7,8 +7,15 @@ interface Props {
   logoFixo?: boolean;
   /** Página de anúncio: sem menu, só a volta para a home e o atalho para o formulário. */
   landing?: boolean;
+  /** Botão do header na página de anúncio. Padrão: "Pedir orçamento" para #orcamento. */
+  cta?: { rotulo: string; alvo: string; motivo: string };
 }
-const { sobreHero = false, logoFixo = false, landing = false } = Astro.props;
+const {
+  sobreHero = false,
+  logoFixo = false,
+  landing = false,
+  cta = { rotulo: 'Pedir orçamento', alvo: '#orcamento', motivo: 'confra' },
+} = Astro.props;
 
 const links = [
   { href: '/#casa', rotulo: 'A casa' },
@@ -28,7 +35,7 @@ const links = [
     landing ? (
       <>
         <a class="header__home" href="/">Conheça o Kangaça</a>
-        <a class="btn btn--primario header__cta" href="#orcamento" data-cta="confra" data-local="header">Pedir orçamento</a>
+        <a class="btn btn--primario header__cta" href={cta.alvo} data-cta={cta.motivo} data-local="header">{cta.rotulo}</a>
       </>
     ) : (
       <>

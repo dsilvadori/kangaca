@@ -53,6 +53,7 @@ export const WHATSAPP = {
     jantar: 'Olá, Kangaça! Vim pelo site e quero saber dos próximos jantares especiais.',
     evento: 'Olá, Kangaça! Vim pelo site e quero um orçamento de evento:',
     confra: 'Olá, Kangaça! Vim pelo site e quero um orçamento de confraternização de fim de ano:',
+    ceia: 'Olá, Kangaça! Vim pelo site e quero encomendar a Ceia de Encontros.',
     geral: 'Olá, Kangaça! Vim pelo site.',
   },
 } as const;

@@ -37,3 +37,35 @@ export function mensagemEvento(pedido: PedidoEvento, motivo: Motivo = 'evento'):
   if (pedido.observacoes) linhas.push(`Observações: ${pedido.observacoes}`);
   return linhas.join('\n');
 }
+
+export interface PedidoCeia {
+  codigo: string;
+  ocasiao: string; // ex.: "Ceia de Natal"
+  retirada: string; // ex.: "24/12, entre 10h e 11h"
+  nome: string;
+  linhas: { descricao: string; detalhes: string[]; qtd: number; subtotal: string }[];
+  total: string;
+  sinal: string;
+  restante: string;
+  observacoes?: string;
+}
+
+/** Texto do pedido da ceia que abre pronto no WhatsApp do Kangaça. */
+export function mensagemCeia(pedido: PedidoCeia): string {
+  const linhas = [
+    WHATSAPP.mensagens.ceia,
+    '',
+    `*Pedido ${pedido.codigo}* · ${pedido.ocasiao}`,
+    `Retirada: ${pedido.retirada}`,
+    `Nome: ${pedido.nome}`,
+    '',
+  ];
+  for (const l of pedido.linhas) {
+    linhas.push(`• ${l.qtd}× ${l.descricao} · ${l.subtotal}`);
+    for (const d of l.detalhes) linhas.push(`   ${d}`);
+  }
+  linhas.push('', `*Total: ${pedido.total}*`, `Sinal de 50% no Pix: ${pedido.sinal}`, `Restante na retirada: ${pedido.restante}`);
+  if (pedido.observacoes) linhas.push('', `Observações: ${pedido.observacoes}`);
+  linhas.push('', 'Pode confirmar o pedido e me mandar a chave Pix para o sinal?');
+  return linhas.join('\n');
+}

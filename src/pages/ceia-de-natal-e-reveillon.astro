@@ -1,0 +1,1316 @@
+---
+/*
+ * Ceia de Encontros: encomendas de Natal e Réveillon 2026.
+ * O cliente monta kits e escolhe itens avulsos, fecha o pedido aqui e o pedido abre pronto no
+ * WhatsApp do Kangaça, que confirma e manda a chave Pix do sinal de 50%. O carrinho fica em
+ * src/scripts/ceia.ts; o cardápio e os preços, só em src/data/ceia.ts.
+ */
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import Onda from '../components/Onda.astro';
+import Cta from '../components/Cta.astro';
+import { CEIA, KITS, SECOES, GRUPOS_KIT, PREPARACOES_KIT, PREPAROS, chavePreparo, diaMes, formatarReais, temPreparo } from '../data/ceia';
+import { ENDERECO } from '../config/site';
+import { breadcrumb } from '../lib/jsonld';
+import fotoHero from '../assets/fotos/bia-souza-com-bandeja.jpg';
+
+const caminho = '/ceia-de-natal-e-reveillon/';
+const nome = 'Ceia de Natal e Réveillon';
+const [natal, reveillon] = CEIA.ocasioes;
+const menorKit = Math.min(...KITS.map((k) => k.preco));
+
+const passos = [
+  { titulo: 'Escolha seu kit ou monte item a item', texto: 'Pelo kit completo ou pelo cardápio avulso, aqui mesmo na página.' },
+  { titulo: 'Envie o pedido pelo WhatsApp', texto: 'Ele abre pronto, com o código do pedido e o valor do sinal. É só enviar.' },
+  { titulo: 'Confirme com 50% no Pix', texto: 'A gente confirma o pedido e o horário e manda a chave Pix. O restante, na retirada.' },
+  { titulo: 'Retire e celebre', texto: `${diaMes(natal.retirada)} ou ${diaMes(reveillon.retirada)}, das 9h às 16h, na Vila Mariana. Cada item vai com instruções de aquecimento.` },
+];
+
+const perguntas = [
+  {
+    p: 'Como funciona o pagamento?',
+    r: 'Você fecha o pedido aqui no site e ele abre pronto no nosso WhatsApp. A gente confirma o pedido e o horário de retirada e manda a chave Pix para o sinal de 50%. O pedido fica garantido quando o sinal cai. O restante você paga na retirada.',
+  },
+  {
+    p: 'Até quando posso encomendar?',
+    r: `Ceia de Natal até ${diaMes(natal.prazo)}, com retirada em ${diaMes(natal.retirada)}. Réveillon até ${diaMes(reveillon.prazo)}, com retirada em ${diaMes(reveillon.retirada)}. As quantidades são limitadas pela produção da cozinha, então vale não deixar para o último dia.`,
+  },
+  {
+    p: 'Onde e quando retiro?',
+    r: `Na casa do Kangaça, ${ENDERECO.rua}, Vila Mariana, das 9h às 16h, no horário que você agendar no pedido.`,
+  },
+  {
+    p: 'Como funcionam os kits?',
+    r: `Cada kit tem ${PREPARACOES_KIT} preparações à sua escolha: 2 proteínas, 1 farofa, 1 arroz festivo, 2 pratos especiais, 1 acompanhamento frio, 1 sobremesa e 1 molho artesanal, além de uma cortesia da casa. Os itens premium (✦) entram no máximo 1 por categoria.`,
+  },
+  {
+    p: 'Preciso esquentar a comida?',
+    r: 'Cada item vai com as instruções de aquecimento. As proteínas podem ir assadas, prontas para servir, ou cruas e marinadas, para assar no seu forno.',
+  },
+  {
+    p: 'Tem opção vegetariana?',
+    r: 'Tem: Cogumelhoada, Quibe Assado de Berinjela e Tabule, marcados como VEG no cardápio. Se alguém tiver restrição alimentar, avise nas observações do pedido.',
+  },
+];
+---
+
+<Base
+  titulo="Ceia de Natal e Réveillon 2026 em São Paulo | Kangaça"
+  descricao={`Ceia de Natal e Réveillon pronta, com receitas de família da chef Bia. Kits a partir de ${formatarReais(menorKit)} ou itens avulsos, com retirada na Vila Mariana. Faça seu pedido pelo site.`}
+  caminho={caminho}
+  jsonLd={[breadcrumb(nome, caminho)]}
+  logoFixo
+  landing={{ motivo: 'ceia', cta: { rotulo: 'Fazer pedido', alvo: '#pedido' }, semBarra: true }}
+>
+  <section class="topo" aria-labelledby="topo-titulo">
+    <div class="topo__fundo">
+      <Img src={fotoHero} alt="" sizes="100vw" prioridade />
+    </div>
+    <div class="topo__texto" data-hero>
+      <p class="topo__selo" data-prazo>Encomendas abertas</p>
+      <h1 id="topo-titulo">Ceia de <em>Encontros</em></h1>
+      <p class="topo__ocasiao">Natal &amp; Réveillon 2026</p>
+      <p class="topo__sub">Sua ceia pronta, com receitas de família: da tia Cris, da vó Edith e da chef Bia.</p>
+      <ul class="topo__beneficios">
+        <li><span>Kits completos a partir de <strong>{formatarReais(menorKit)}</strong>, para 2 a 12 pessoas</span></li>
+        <li>Retirada na Vila Mariana em {diaMes(natal.retirada)} e {diaMes(reveillon.retirada)}</li>
+        <li>Sinal de 50% no Pix, o restante na retirada</li>
+      </ul>
+      <div class="topo__acoes">
+        <a class="btn btn--primario" href="#kits" data-cta="ceia" data-local="hero-kits">Montar meu kit</a>
+        <a class="btn btn--contorno" href="#cardapio" data-cta="ceia" data-local="hero-cardapio">Ver cardápio avulso</a>
+      </div>
+      <p class="topo__prazos">
+        Encomendas: Natal até {diaMes(natal.prazo)} · Réveillon até {diaMes(reveillon.prazo)}
+      </p>
+    </div>
+  </section>
+
+  <Onda de="escuro" para="claro" />
+
+  <section class="secao secao--clara passos" aria-labelledby="passos-titulo">
+    <p class="sobretitulo">Como encomendar</p>
+    <h2 id="passos-titulo">Nós cuidamos da comida. Você cuida dos encontros.</h2>
+    <ol class="passos__lista">
+      {
+        passos.map((p, i) => (
+          <li>
+            <span class="passos__numero" aria-hidden="true">{i + 1}</span>
+            <h3>{p.titulo}</h3>
+            <p>{p.texto}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="secao secao--clara kits" id="kits" aria-labelledby="kits-titulo">
+    <p class="sobretitulo">Kits de ceia</p>
+    <h2 id="kits-titulo">Monte do seu jeito: {PREPARACOES_KIT} preparações à escolha</h2>
+
+    <form class="montador" data-montador novalidate>
+      <fieldset class="montador__passo">
+        <legend><span class="montador__num">1</span> Escolha o tamanho</legend>
+        <div class="kits__lista">
+          {
+            KITS.map((k) => (
+              <label class="kit">
+                <input type="radio" name="kit" value={k.id} />
+                <span class="kit__cartao">
+                  <span class="kit__nome">{k.nome}</span>
+                  <span class="kit__preco">{formatarReais(k.preco)}</span>
+                  <span class="kit__serve">{k.serve}</span>
+                  <span class="kit__pessoa">{k.porPessoa}</span>
+                  <span class="kit__cortesia">Cortesia: {k.cortesia}</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <div class="montador__passo">
+        <p class="montador__legenda"><span class="montador__num">2</span> Escolha as preparações</p>
+        <p class="montador__regra">✦ Premium: no máximo 1 por categoria. Cada proteína pode vir assada, pronta para servir, ou crua e marinada, para assar em casa, pelo mesmo preço do kit.</p>
+        <div class="montador__grupos">
+          {
+            GRUPOS_KIT.map((g) => (
+              <fieldset class="grupo" data-grupo={g.id} data-limite={g.noKit}>
+                <legend>
+                  {g.titulo} <span class="grupo__conta" data-conta>0 de {g.noKit}</span>
+                </legend>
+                <div class="grupo__opcoes">
+                  {g.itens.map((item) => (
+                    <label class="escolha">
+                      <input type="checkbox" name="escolha" value={item.id} data-premium={item.premium ? '' : undefined} />
+                      <span>
+                        {item.nome}
+                        {item.premium && <b class="selo-premium" title="Premium"> ✦</b>}
+                        {item.veg && <b class="selo-veg">VEG</b>}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                {g.itens
+                  .filter((item) => item.opcoes || temPreparo(item))
+                  .map((item) => (
+                    <div class="escolha__opcao" data-opcao-de={item.id} hidden>
+                      <p class="escolha__opcao-nome">{item.nome}</p>
+                      {temPreparo(item) && (
+                        <select aria-label={`Preparo do ${item.nome}`} data-opcao={chavePreparo(item.id)} data-item-de={item.id}>
+                          <option value="">Assado ou cru?</option>
+                          {PREPAROS.map((pr) => (
+                            <option value={pr.valor}>{pr.rotulo}</option>
+                          ))}
+                        </select>
+                      )}
+                      {item.opcoes && (
+                        <select aria-label={`${item.opcoes.rotulo} do ${item.nome}`} data-opcao={item.id} data-item-de={item.id}>
+                          <option value="">{item.opcoes.rotulo}…</option>
+                          {item.opcoes.valores.map((v) => (
+                            <option value={v}>{v}</option>
+                          ))}
+                        </select>
+                      )}
+                    </div>
+                  ))}
+              </fieldset>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="montador__fim">
+        <p class="montador__progresso" data-progresso aria-live="polite">Escolha o kit e as {PREPARACOES_KIT} preparações.</p>
+        <button class="btn btn--primario" type="submit" data-adicionar-kit disabled>Adicionar kit ao pedido</button>
+        <p class="montador__status" role="status" data-kit-status></p>
+      </div>
+    </form>
+  </section>
+
+  <section class="secao secao--clara cardapio" id="cardapio" aria-labelledby="cardapio-titulo">
+    <p class="sobretitulo">Cardápio completo</p>
+    <h2 id="cardapio-titulo">Ou monte item a item</h2>
+    <p class="cardapio__intro">Escolha o tamanho e a quantidade de cada preparação. Dá para juntar kits e itens avulsos no mesmo pedido.</p>
+    <nav class="cardapio__nav" aria-label="Categorias do cardápio">
+      {SECOES.map((s) => <a href={`#${s.id}`}>{s.titulo}</a>)}
+    </nav>
+
+    {
+      SECOES.map((s) => (
+        <section class="categoria" id={s.id} aria-labelledby={`${s.id}-titulo`}>
+          <h3 id={`${s.id}-titulo`}>{s.titulo}</h3>
+          <p class="categoria__sub">{s.subtitulo}</p>
+          {s.grupos.map((g) => (
+            <div class="categoria__grupo">
+              {s.grupos.length > 1 && <h4>{g.titulo}</h4>}
+              <ul class="itens">
+                {g.itens.map((item) => (
+                  <li class="item" data-item={item.id}>
+                    <div class="item__nome">
+                      <strong>
+                        {item.nome}
+                        {item.premium && <b class="selo-premium" title="Premium"> ✦</b>}
+                        {item.veg && <b class="selo-veg">VEG</b>}
+                      </strong>
+                      {item.desc && <span>{item.desc}</span>}
+                      {item.opcoes && (
+                        <label class="item__opcao">
+                          <span class="visualmente-oculto">{item.opcoes.rotulo} do {item.nome}</span>
+                          <select data-avulso-opcao={item.id}>
+                            {item.opcoes.valores.map((v) => (
+                              <option value={v}>{item.opcoes!.rotulo}: {v}</option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
+                    </div>
+                    <div class="item__variantes">
+                      {item.variantes.map((v, i) => (
+                        <div class="variante" data-avulso={item.id} data-variante={i}>
+                          <span class="variante__rotulo">
+                            {item.variantes.length > 1 && <span>{v.rotulo}</span>}
+                            <strong>{formatarReais(v.preco)}</strong>
+                          </span>
+                          <span class="stepper">
+                            <button type="button" data-menos aria-label={`Tirar 1 ${item.nome} ${v.rotulo}`} disabled>−</button>
+                            <output data-qtd aria-live="polite">0</output>
+                            <button type="button" data-mais aria-label={`Adicionar 1 ${item.nome} ${v.rotulo}`}>+</button>
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              {g.nota && <p class="categoria__nota">{g.nota}</p>}
+            </div>
+          ))}
+        </section>
+      ))
+    }
+  </section>
+
+  <Onda de="claro" para="escuro" />
+
+  <section class="secao secao--escura pedido" id="pedido" aria-labelledby="pedido-titulo">
+    <div class="pedido__cartao">
+      <h2 id="pedido-titulo">Seu pedido</h2>
+
+      <div data-pedido-aberto>
+        <p class="pedido__vazio" data-vazio>
+          Seu pedido ainda está vazio. <a href="#kits">Monte um kit</a> ou <a href="#cardapio">escolha itens do cardápio</a>.
+        </p>
+        <ul class="pedido__linhas" data-linhas></ul>
+        <dl class="pedido__totais" data-totais hidden>
+          <div><dt>Total</dt><dd data-total></dd></div>
+          <div class="pedido__sinal"><dt>Sinal de 50% no Pix</dt><dd data-sinal></dd></div>
+          <div><dt>Restante na retirada</dt><dd data-restante></dd></div>
+        </dl>
+
+        <form class="pedido__form" data-checkout novalidate>
+          <fieldset class="campo">
+            <legend>Para qual ceia?</legend>
+            <div class="opcoes">
+              {
+                CEIA.ocasioes.map((o) => (
+                  <label class="opcao">
+                    <input type="radio" name="ocasiao" value={o.id} data-prazo={o.prazo} />
+                    <span>
+                      <strong>{o.nome}</strong>
+                      <small data-prazo-texto>
+                        Retirada {diaMes(o.retirada)} · encomendas até {diaMes(o.prazo)}
+                      </small>
+                    </span>
+                  </label>
+                ))
+              }
+            </div>
+            <p class="campo__erro" id="ce-ocasiao-erro"></p>
+          </fieldset>
+
+          <div class="campo">
+            <label for="ce-horario">Horário de retirada</label>
+            <select id="ce-horario" name="horario" aria-describedby="ce-horario-erro">
+              <option value="">Escolha um horário</option>
+              {CEIA.horarios.map((h) => <option value={h}>Das {h}</option>)}
+            </select>
+            <p class="campo__erro" id="ce-horario-erro"></p>
+          </div>
+
+          <div class="pedido__dupla">
+            <div class="campo">
+              <label for="ce-nome">Seu nome</label>
+              <input id="ce-nome" name="nome" type="text" autocomplete="name" aria-describedby="ce-nome-erro" />
+              <p class="campo__erro" id="ce-nome-erro"></p>
+            </div>
+            <div class="campo">
+              <label for="ce-whatsapp">WhatsApp com DDD</label>
+              <input id="ce-whatsapp" name="whatsapp" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="(11) 90000-0000" aria-describedby="ce-whatsapp-erro" />
+              <p class="campo__erro" id="ce-whatsapp-erro"></p>
+            </div>
+          </div>
+
+          <div class="visualmente-oculto" aria-hidden="true">
+            <label for="ce-empresa">Empresa</label>
+            <input id="ce-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="campo">
+            <label for="ce-obs">Observações <span>(opcional)</span></label>
+            <textarea id="ce-obs" name="observacoes" rows="2" placeholder="Restrições alimentares, sabores do kit de manteigas…"></textarea>
+          </div>
+
+          <p class="campo__erro" id="ce-itens-erro"></p>
+          <button class="btn btn--primario pedido__enviar" type="submit">Enviar pedido pelo WhatsApp</button>
+          <p class="pedido__nota">
+            O pedido abre pronto no WhatsApp do Kangaça, é só enviar. Ele fica garantido quando o sinal de 50% cai no Pix.
+            Guardamos seus dados só para preparar a encomenda (<a href="/politica-de-privacidade/">privacidade</a>).
+          </p>
+        </form>
+      </div>
+
+      <div class="pedido__enviado" data-pedido-enviado hidden tabindex="-1">
+        <p class="pedido__codigo">Pedido <strong data-codigo></strong></p>
+        <h3>Agora é só enviar a mensagem no WhatsApp</h3>
+        <p>
+          Assim que recebermos, confirmamos o pedido e o horário e mandamos a chave Pix para o sinal de{' '}
+          <strong data-sinal-enviado></strong>.
+        </p>
+        <a class="btn btn--primario" data-reabrir target="_blank" rel="noopener">Abrir o WhatsApp de novo</a>
+        <button class="btn btn--contorno" type="button" data-novo-pedido>Fazer outro pedido</button>
+      </div>
+
+      <p class="pedido__encerrado" data-encerrado hidden>
+        As encomendas da Ceia de Encontros 2026 estão encerradas. Obrigado a todo mundo que celebrou com a gente!
+      </p>
+    </div>
+  </section>
+
+  <Onda de="escuro" para="claro" />
+
+  <section class="secao secao--clara perguntas" aria-labelledby="perguntas-titulo">
+    <p class="sobretitulo">Dúvidas</p>
+    <h2 id="perguntas-titulo">Perguntas frequentes</h2>
+    <div class="perguntas__lista">
+      {
+        perguntas.map((q) => (
+          <details>
+            <summary>{q.p}</summary>
+            <p>{q.r}</p>
+          </details>
+        ))
+      }
+    </div>
+    <p class="perguntas__wa">
+      Ficou alguma dúvida? <Cta motivo="ceia" local="perguntas" variante="contorno" class="btn--escuro">Fale com a gente</Cta>
+    </p>
+  </section>
+
+  <a class="carrinho" href="#pedido" data-carrinho hidden data-cta="ceia" data-local="carrinho">
+    <span class="carrinho__resumo"><span data-carrinho-qtd></span> · <strong data-carrinho-total></strong></span>
+    <span class="carrinho__ir">Ver pedido →</span>
+  </a>
+</Base>
+
+<script>
+  import '../scripts/ceia';
+</script>
+
+<style>
+  /* Vários blocos daqui definem display: sem isto o atributo hidden não esconderia nada. */
+  [hidden] {
+    display: none !important;
+  }
+
+  /* Topo */
+  .topo {
+    position: relative;
+    overflow: hidden;
+    padding: 7rem var(--margem) clamp(3rem, 7vw, 5rem);
+    background: var(--turquesa-profundo);
+    color: var(--bege-claro);
+  }
+
+  .topo__fundo {
+    position: absolute;
+    inset: 0;
+  }
+
+  .topo__fundo :global(picture),
+  .topo__fundo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 62%;
+  }
+
+  .topo__fundo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(14 70 77 / 0.55) 0%, rgb(14 70 77 / 0.88) 55%, var(--turquesa-profundo) 100%);
+  }
+
+  .topo__texto {
+    position: relative;
+    max-width: var(--largura);
+    margin: 0 auto;
+  }
+
+  .topo__selo {
+    display: inline-block;
+    margin-bottom: 1rem;
+    padding: 0.35rem 1rem;
+    border-radius: 999px;
+    background: var(--terracota);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .topo h1 {
+    font-size: clamp(3rem, 11vw, 6.5rem);
+    line-height: 0.95;
+  }
+
+  .topo h1 em {
+    display: block;
+    font-style: normal;
+    color: var(--bege);
+  }
+
+  .topo__ocasiao {
+    margin-top: 0.75rem;
+    font-family: var(--serif);
+    font-size: clamp(1.4rem, 3vw, 2rem);
+  }
+
+  .topo__sub {
+    max-width: 34rem;
+    margin-top: 1rem;
+    font-size: clamp(1.05rem, 2vw, 1.25rem);
+    line-height: 1.5;
+  }
+
+  .topo__beneficios {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 1.25rem;
+  }
+
+  .topo__beneficios li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  .topo__beneficios li::before {
+    content: '✓';
+    flex: none;
+    color: var(--bege);
+    font-weight: 700;
+  }
+
+  .topo__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.75rem;
+  }
+
+  .topo__prazos {
+    margin-top: 1.25rem;
+    font-size: 0.9rem;
+    color: var(--bege);
+  }
+
+  /* Como encomendar */
+  .passos {
+    text-align: center;
+    padding-bottom: 0;
+  }
+
+  .passos h2,
+  .kits h2,
+  .cardapio h2,
+  .perguntas h2 {
+    font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+  }
+
+  .passos__lista {
+    display: grid;
+    gap: 1.75rem;
+    max-width: 72rem;
+    margin: 2.5rem auto 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .passos__numero {
+    display: inline-grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 0.75rem;
+    border-radius: 50%;
+    background: var(--terracota);
+    color: var(--bege-claro);
+    font-family: var(--serif);
+    font-size: 1.5rem;
+  }
+
+  .passos h3 {
+    font-size: 1.3rem;
+  }
+
+  .passos__lista p {
+    max-width: 22rem;
+    margin: 0.4rem auto 0;
+  }
+
+  /* Kits e montador */
+  .kits {
+    text-align: center;
+  }
+
+  .montador {
+    display: grid;
+    gap: 2rem;
+    max-width: 64rem;
+    margin: 2.5rem auto 0;
+    text-align: left;
+  }
+
+  .montador__passo {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .montador__passo legend,
+  .montador__legenda {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    padding: 0;
+    font-family: var(--serif);
+    font-size: 1.5rem;
+  }
+
+  .montador__num {
+    display: inline-grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: var(--turquesa-profundo);
+    color: var(--bege-claro);
+    font-size: 1.1rem;
+  }
+
+  .montador__regra {
+    margin: -0.5rem 0 1rem;
+    font-size: 0.95rem;
+    color: #4a5b5c;
+  }
+
+  .kits__lista {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .kit {
+    position: relative;
+  }
+
+  .kit input,
+  .escolha input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .kit__cartao {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.1rem 1rem;
+    height: 100%;
+    padding: 1.1rem 1.25rem;
+    border: 2px solid rgb(14 70 77 / 0.2);
+    border-radius: 14px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .kit input:checked + .kit__cartao {
+    border-color: var(--terracota);
+    box-shadow: 0 0 0 3px rgb(168 74 42 / 0.18);
+  }
+
+  .kit input:focus-visible + .kit__cartao {
+    outline: 3px solid var(--terracota);
+    outline-offset: 3px;
+  }
+
+  .kit__nome {
+    white-space: nowrap;
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    color: var(--turquesa-profundo);
+  }
+
+  .kit__preco {
+    align-self: center;
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    color: var(--terracota);
+    text-align: right;
+  }
+
+  .kit__serve {
+    font-weight: 500;
+  }
+
+  .kit__pessoa {
+    font-size: 0.875rem;
+    color: #4a5b5c;
+    text-align: right;
+  }
+
+  .kit__cortesia {
+    grid-column: 1 / -1;
+    font-size: 0.9rem;
+    color: var(--turquesa);
+  }
+
+  .montador__grupos {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .grupo {
+    margin: 0;
+    padding: 1rem 1.1rem 1.1rem;
+    border: 1px solid rgb(14 70 77 / 0.18);
+    border-radius: 12px;
+    background: #fbf6ee;
+    min-width: 0;
+  }
+
+  .grupo legend {
+    padding: 0 0.4rem;
+    font-weight: 700;
+  }
+
+  .grupo__conta {
+    white-space: nowrap;
+    margin-left: 0.4rem;
+    font-weight: 400;
+    font-size: 0.9rem;
+    color: #4a5b5c;
+  }
+
+  .grupo[data-completo] .grupo__conta {
+    color: var(--turquesa);
+    font-weight: 700;
+  }
+
+  .grupo__opcoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+  }
+
+  .escolha {
+    position: relative;
+  }
+
+  .escolha span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    padding: 0.45rem 1rem;
+    border: 1.5px solid #9aa9a9;
+    border-radius: 999px;
+    background: #fff;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s;
+  }
+
+  .escolha input:checked + span {
+    border-color: var(--turquesa-profundo);
+    background: var(--turquesa-profundo);
+    color: var(--bege-claro);
+  }
+
+  .escolha input:checked + span::before {
+    content: '✓';
+    font-weight: 700;
+  }
+
+  .escolha input:disabled + span {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .escolha input:focus-visible + span {
+    outline: 2px solid var(--terracota);
+    outline-offset: 2px;
+  }
+
+  .escolha__opcao-nome {
+    flex-basis: 100%;
+    font-weight: 500;
+  }
+
+  .escolha__opcao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+  }
+
+  .escolha__opcao select,
+  .item__opcao select {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid #5d6f70;
+    border-radius: 6px;
+    background: #fff;
+  }
+
+  .selo-premium {
+    color: var(--terracota);
+  }
+
+  .escolha input:checked + span .selo-premium {
+    color: var(--bege);
+  }
+
+  .selo-veg {
+    padding: 0.05rem 0.4rem;
+    border-radius: 4px;
+    background: #dcebd6;
+    color: #2f5a27;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+  }
+
+  .montador__fim {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    text-align: center;
+  }
+
+  .montador__progresso {
+    font-weight: 500;
+  }
+
+  .montador__fim .btn {
+    min-width: min(100%, 20rem);
+    min-height: 3.4rem;
+    font-weight: 700;
+  }
+
+  .montador__fim .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .montador__status {
+    color: var(--turquesa-profundo);
+    font-weight: 500;
+  }
+
+  .montador__status:empty {
+    display: none;
+  }
+
+  /* Cardápio avulso */
+  .cardapio {
+    padding-top: 0;
+  }
+
+  .cardapio > .sobretitulo,
+  .cardapio > h2,
+  .cardapio__intro {
+    text-align: center;
+  }
+
+  .cardapio__intro {
+    max-width: 38rem;
+    margin: 0.75rem auto 0;
+  }
+
+  .cardapio__nav {
+    position: sticky;
+    top: 4.5rem;
+    z-index: 5;
+    display: flex;
+    gap: 0.5rem;
+    max-width: 64rem;
+    margin: 1.75rem auto 0;
+    padding: 0.6rem 0;
+    overflow-x: auto;
+    background: var(--bege-claro);
+    scrollbar-width: none;
+  }
+
+  .cardapio__nav a {
+    flex: none;
+    padding: 0.45rem 1rem;
+    border: 1px solid rgb(14 70 77 / 0.3);
+    border-radius: 999px;
+    font-size: 0.9rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .categoria {
+    max-width: 64rem;
+    margin: 2.5rem auto 0;
+    scroll-margin-top: 8.5rem;
+  }
+
+  .categoria h3 {
+    font-size: clamp(1.7rem, 3.5vw, 2.2rem);
+    color: var(--turquesa-profundo);
+  }
+
+  .categoria__sub {
+    margin-top: 0.3rem;
+    color: var(--turquesa);
+    font-family: var(--serif);
+    font-size: 1.1rem;
+  }
+
+  .categoria__grupo h4 {
+    margin: 1.5rem 0 0.25rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--terracota);
+  }
+
+  .categoria__nota {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: #4a5b5c;
+  }
+
+  .itens {
+    border-top: 1px solid rgb(14 70 77 / 0.15);
+  }
+
+  .item {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid rgb(14 70 77 / 0.15);
+  }
+
+  .item[data-no-pedido] {
+    background: linear-gradient(90deg, rgb(43 138 140 / 0.08), transparent 60%);
+  }
+
+  .item__nome {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .item__nome strong {
+    font-weight: 700;
+  }
+
+  .item__nome > span {
+    font-family: var(--serif);
+    color: var(--turquesa);
+    font-size: 0.98rem;
+  }
+
+  .item__opcao {
+    margin-top: 0.4rem;
+  }
+
+  .item__variantes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .variante {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.3rem 0.35rem 0.3rem 0.85rem;
+    border: 1px solid rgb(14 70 77 / 0.25);
+    border-radius: 999px;
+    background: #fff;
+  }
+
+  .variante[data-ativa] {
+    border-color: var(--turquesa-profundo);
+    box-shadow: 0 0 0 1px var(--turquesa-profundo);
+  }
+
+  .variante__rotulo {
+    display: flex;
+    gap: 0.4rem;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+
+  .variante__rotulo strong {
+    color: var(--turquesa-profundo);
+  }
+
+  :global(.stepper) {
+    display: flex;
+    align-items: center;
+  }
+
+  :global(.stepper button) {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--turquesa-profundo);
+    color: var(--bege-claro);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  :global(.stepper button[data-menos]) {
+    background: rgb(14 70 77 / 0.1);
+    color: var(--turquesa-profundo);
+  }
+
+  :global(.stepper button:disabled) {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  :global(.stepper output) {
+    min-width: 1.75rem;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  /* Pedido */
+  .pedido__cartao {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+    border-radius: 14px;
+    background: #fbf6ee;
+    color: var(--tinta);
+    box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45);
+  }
+
+  .pedido__cartao h2 {
+    font-size: clamp(1.9rem, 4.5vw, 2.6rem);
+    color: var(--turquesa-profundo);
+  }
+
+  .pedido__vazio {
+    margin-top: 1rem;
+  }
+
+  .pedido__vazio a {
+    color: var(--terracota);
+    font-weight: 500;
+  }
+
+  .pedido__linhas {
+    margin-top: 1rem;
+  }
+
+  .pedido__linhas :global(li) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid rgb(14 70 77 / 0.15);
+  }
+
+  .pedido__linhas :global(.linha__nome) {
+    font-weight: 700;
+  }
+
+  .pedido__linhas :global(.linha__preco) {
+    font-weight: 700;
+    color: var(--turquesa-profundo);
+    text-align: right;
+  }
+
+  .pedido__linhas :global(.linha__detalhes) {
+    grid-column: 1 / -1;
+    font-size: 0.9rem;
+    color: #4a5b5c;
+  }
+
+  .pedido__linhas :global(.linha__acoes) {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .pedido__linhas :global(.linha__remover) {
+    min-height: 2.5rem;
+    padding: 0 0.25rem;
+    border: 0;
+    background: none;
+    color: var(--terracota);
+    font-size: 0.9rem;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .pedido__totais {
+    display: grid;
+    gap: 0.35rem;
+    margin: 1rem 0 0;
+  }
+
+  .pedido__totais div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .pedido__totais dd {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .pedido__totais div:first-child {
+    font-size: 1.25rem;
+  }
+
+  .pedido__sinal {
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    background: rgb(168 74 42 / 0.1);
+    color: #7a3219;
+  }
+
+  .pedido__form {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgb(14 70 77 / 0.2);
+  }
+
+  .pedido__dupla {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .opcoes {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .opcao {
+    position: relative;
+  }
+
+  .opcao input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .opcao > span {
+    display: grid;
+    padding: 0.7rem 1rem;
+    border: 1.5px solid #9aa9a9;
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .opcao small {
+    font-size: 0.875rem;
+    color: #4a5b5c;
+  }
+
+  .opcao input:checked + span {
+    border-color: var(--turquesa-profundo);
+    background: var(--turquesa-profundo);
+    color: var(--bege-claro);
+  }
+
+  .opcao input:checked + span small {
+    color: var(--bege);
+  }
+
+  .opcao input:disabled + span {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .opcao input:focus-visible + span {
+    outline: 2px solid var(--terracota);
+    outline-offset: 2px;
+  }
+
+  .pedido__enviar {
+    width: 100%;
+    min-height: 3.4rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .pedido__nota {
+    margin-top: -0.4rem;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: #4a5b5c;
+  }
+
+  .pedido__enviado {
+    display: grid;
+    justify-items: start;
+    gap: 0.9rem;
+    margin-top: 1rem;
+  }
+
+  .pedido__enviado h3 {
+    color: var(--turquesa-profundo);
+  }
+
+  .pedido__codigo {
+    font-size: 0.9rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--terracota);
+  }
+
+  .pedido__enviado .btn--contorno {
+    border-color: var(--turquesa-profundo);
+    color: var(--turquesa-profundo);
+  }
+
+  .pedido__encerrado {
+    margin-top: 1rem;
+  }
+
+  /* Perguntas */
+  .perguntas__lista {
+    max-width: 44rem;
+    margin: 2rem auto 0;
+  }
+
+  .perguntas .sobretitulo,
+  .perguntas h2 {
+    text-align: center;
+  }
+
+  .perguntas details {
+    border-bottom: 1px solid rgb(14 70 77 / 0.2);
+  }
+
+  .perguntas summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding: 0.75rem 0;
+    font-weight: 500;
+    font-size: 1.05rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .perguntas summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .perguntas summary::after {
+    content: '+';
+    flex: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--terracota);
+    transition: transform 0.2s;
+  }
+
+  .perguntas details[open] summary::after {
+    transform: rotate(45deg);
+  }
+
+  .perguntas details p {
+    margin: 0 0 1rem;
+  }
+
+  .perguntas__wa {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  /* Carrinho fixo: aparece quando há itens e o pedido não está na tela */
+  .carrinho {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 55;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem var(--margem) calc(0.85rem + env(safe-area-inset-bottom));
+    background: var(--terracota);
+    color: var(--bege-claro);
+    text-decoration: none;
+    box-shadow: 0 -8px 24px -12px rgb(0 0 0 / 0.4);
+  }
+
+  .carrinho[hidden] {
+    display: none;
+  }
+
+  .carrinho__ir {
+    font-weight: 700;
+  }
+
+  @media (min-width: 768px) {
+    .passos__lista {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .kits__lista {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .kit__cartao {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+
+    .kit__preco,
+    .kit__pessoa {
+      text-align: center;
+    }
+
+    .montador__grupos {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .item {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+
+    .item__variantes {
+      justify-content: flex-end;
+    }
+
+    .pedido__dupla {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .opcoes {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .topo {
+      padding-top: 9rem;
+      padding-bottom: 6rem;
+    }
+
+    .topo__fundo::after {
+      background: linear-gradient(90deg, rgb(14 70 77 / 0.95) 0%, rgb(14 70 77 / 0.8) 45%, rgb(14 70 77 / 0.25) 100%);
+    }
+
+    .carrinho {
+      inset: auto auto 1.5rem 50%;
+      transform: translateX(-50%);
+      min-width: 26rem;
+      padding: 0.9rem 1.5rem;
+      border-radius: 999px;
+    }
+  }
+</style>

@@ -18,7 +18,7 @@ const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 export const foraDoBrasil = (pais: string | undefined) => pais !== undefined && pais !== 'BR';
 
 function mensagem(parametros: URLSearchParams): string {
-  const texto = parametros.get('t')?.trim().slice(0, 3000);
+  const texto = parametros.get('t')?.trim().slice(0, 6000);
   if (texto) return texto;
   const motivo = parametros.get('m') ?? '';
   return Object.hasOwn(WHATSAPP.mensagens, motivo)
