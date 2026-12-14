@@ -134,10 +134,10 @@ Para testar o envio localmente, crie um arquivo `.dev.vars` com `PLANILHA_URL=..
 
 ## Ceia de Encontros (Natal e Réveillon)
 
-A página `/ceia-de-natal-e-reveillon/` tem um carrinho: o cliente monta kits (9 preparações, no máximo 1 premium ✦ por categoria) e escolhe itens avulsos, escolhe a ceia e o horário de retirada e envia. O pedido vai para a aba **Pedidos Ceia** da planilha e abre pronto no WhatsApp, com um código (ex.: `KG-4F7Q`), o total e o valor do sinal. A equipe confirma e manda a chave Pix.
+A página `/ceia-de-natal-e-reveillon/` tem um carrinho: o cliente monta kits (9 preparações, no máximo 1 premium ✦ por categoria) e escolhe itens avulsos, escolhe a ceia e o horário de retirada e envia. O pedido vai para a aba **Pedidos Ceia** da planilha e abre pronto no WhatsApp, com um código (ex.: `KG-4F7Q`), o total e o valor do sinal. A equipe confirma e combina o pagamento do sinal com o cliente. O site não menciona Pix de propósito: o cliente pode querer pagar de outro jeito.
 
 - **Preços, itens, prazos e horários:** só em `src/data/ceia.ts`. O Worker (`worker/pedidos.ts`) recalcula o total a partir dele, então o valor da planilha não depende do navegador.
 - **Prazos:** passada a data de `prazo` (horário de São Paulo), a opção some do formulário. Com as duas encerradas, a página mostra "Encomendas encerradas".
-- **Na planilha:** o status começa em **Aguardando sinal**. Mude para **Sinal pago**, **Retirado** ou **Cancelado**. O WhatsApp do cliente é um link que abre a conversa com o código e o valor do sinal; é só colar a chave Pix.
+- **Na planilha:** o status começa em **Aguardando sinal**. Mude para **Sinal pago**, **Retirado** ou **Cancelado**. O WhatsApp do cliente é um link que abre a conversa com o código e o valor do sinal; é só completar com a forma de pagamento.
 
 **Para ligar (uma vez só):** cole de novo `apps-script/planilha-leads.gs` no Apps Script e publique em **Implantar > Gerenciar implantações > editar (lápis) > Versão: Nova versão**. A aba **Pedidos Ceia** é criada no primeiro pedido (ou rode `prepararPedidos` pelo editor).

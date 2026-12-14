@@ -223,7 +223,7 @@ function gravarPedido(pedido) {
     const mensagem =
       `Olá, ${primeiroNome}! Aqui é do Kangaça. Recebemos o pedido ${pedido.codigo} ` +
       `(${String(pedido.ocasiao).toLowerCase()}, retirada ${dia}/${mes} das ${pedido.horario}). ` +
-      `O sinal de 50% fica em R$ ${Number(pedido.sinal).toFixed(2).replace('.', ',')}. Segue a chave Pix:`;
+      `O sinal de 50% fica em R$ ${Number(pedido.sinal).toFixed(2).replace('.', ',')}. Como você prefere pagar?`;
     aba.getRange(aba.getLastRow(), 5).setRichTextValue(
       SpreadsheetApp.newRichTextValue()
         .setText(telefone(pedido.whatsapp))

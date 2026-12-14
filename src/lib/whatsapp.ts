@@ -64,8 +64,8 @@ export function mensagemCeia(pedido: PedidoCeia): string {
     linhas.push(`• ${l.qtd}× ${l.descricao} · ${l.subtotal}`);
     for (const d of l.detalhes) linhas.push(`   ${d}`);
   }
-  linhas.push('', `*Total: ${pedido.total}*`, `Sinal de 50% no Pix: ${pedido.sinal}`, `Restante na retirada: ${pedido.restante}`);
+  linhas.push('', `*Total: ${pedido.total}*`, `Sinal de 50%: ${pedido.sinal}`, `Restante na retirada: ${pedido.restante}`);
   if (pedido.observacoes) linhas.push('', `Observações: ${pedido.observacoes}`);
-  linhas.push('', 'Pode confirmar o pedido e me mandar a chave Pix para o sinal?');
+  linhas.push('', 'Pode confirmar o pedido e me dizer como faço o pagamento do sinal?');
   return linhas.join('\n');
 }

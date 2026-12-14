@@ -2,7 +2,7 @@
 /*
  * Ceia de Encontros: encomendas de Natal e Réveillon 2026.
  * O cliente monta kits e escolhe itens avulsos, fecha o pedido aqui e o pedido abre pronto no
- * WhatsApp do Kangaça, que confirma e manda a chave Pix do sinal de 50%. O carrinho fica em
+ * WhatsApp do Kangaça, que confirma e combina o pagamento do sinal de 50%. O carrinho fica em
  * src/scripts/ceia.ts; o cardápio e os preços, só em src/data/ceia.ts.
  */
 import Base from '../layouts/Base.astro';
@@ -22,14 +22,14 @@ const menorKit = Math.min(...KITS.map((k) => k.preco));
 const passos = [
   { titulo: 'Escolha seu kit ou monte item a item', texto: 'Pelo kit completo ou pelo cardápio avulso, aqui mesmo na página.' },
   { titulo: 'Envie o pedido pelo WhatsApp', texto: 'Ele abre pronto, com o código do pedido e o valor do sinal. É só enviar.' },
-  { titulo: 'Confirme com 50% no Pix', texto: 'A gente confirma o pedido e o horário e manda a chave Pix. O restante, na retirada.' },
+  { titulo: 'Confirme com 50% de sinal', texto: 'A gente confirma o pedido e o horário e combina o pagamento com você. O restante, na retirada.' },
   { titulo: 'Retire e celebre', texto: `${diaMes(natal.retirada)} ou ${diaMes(reveillon.retirada)}, das 9h às 16h, na Vila Mariana. Cada item vai com instruções de aquecimento.` },
 ];
 
 const perguntas = [
   {
     p: 'Como funciona o pagamento?',
-    r: 'Você fecha o pedido aqui no site e ele abre pronto no nosso WhatsApp. A gente confirma o pedido e o horário de retirada e manda a chave Pix para o sinal de 50%. O pedido fica garantido quando o sinal cai. O restante você paga na retirada.',
+    r: 'Você fecha o pedido aqui no site e ele abre pronto no nosso WhatsApp. A gente confirma o pedido e o horário de retirada e combina com você o pagamento do sinal de 50%. O pedido fica garantido quando o sinal cai. O restante você paga na retirada.',
   },
   {
     p: 'Até quando posso encomendar?',
@@ -74,7 +74,7 @@ const perguntas = [
       <ul class="topo__beneficios">
         <li><span>Kits completos a partir de <strong>{formatarReais(menorKit)}</strong>, para 2 a 12 pessoas</span></li>
         <li>Retirada na Vila Mariana em {diaMes(natal.retirada)} e {diaMes(reveillon.retirada)}</li>
-        <li>Sinal de 50% no Pix, o restante na retirada</li>
+        <li>Sinal de 50%, o restante na retirada</li>
       </ul>
       <div class="topo__acoes">
         <a class="btn btn--primario" href="#kits" data-cta="ceia" data-local="hero-kits">Montar meu kit</a>
@@ -264,7 +264,7 @@ const perguntas = [
         <ul class="pedido__linhas" data-linhas></ul>
         <dl class="pedido__totais" data-totais hidden>
           <div><dt>Total</dt><dd data-total></dd></div>
-          <div class="pedido__sinal"><dt>Sinal de 50% no Pix</dt><dd data-sinal></dd></div>
+          <div class="pedido__sinal"><dt>Sinal de 50%</dt><dd data-sinal></dd></div>
           <div><dt>Restante na retirada</dt><dd data-restante></dd></div>
         </dl>
 
@@ -324,7 +324,7 @@ const perguntas = [
           <p class="campo__erro" id="ce-itens-erro"></p>
           <button class="btn btn--primario pedido__enviar" type="submit">Enviar pedido pelo WhatsApp</button>
           <p class="pedido__nota">
-            O pedido abre pronto no WhatsApp do Kangaça, é só enviar. Ele fica garantido quando o sinal de 50% cai no Pix.
+            O pedido abre pronto no WhatsApp do Kangaça, é só enviar. Ele fica garantido com o pagamento do sinal de 50%.
             Guardamos seus dados só para preparar a encomenda (<a href="/politica-de-privacidade/">privacidade</a>).
           </p>
         </form>
@@ -334,7 +334,7 @@ const perguntas = [
         <p class="pedido__codigo">Pedido <strong data-codigo></strong></p>
         <h3>Agora é só enviar a mensagem no WhatsApp</h3>
         <p>
-          Assim que recebermos, confirmamos o pedido e o horário e mandamos a chave Pix para o sinal de{' '}
+          Assim que recebermos, confirmamos o pedido e o horário e combinamos com você o pagamento do sinal de{' '}
           <strong data-sinal-enviado></strong>.
         </p>
         <a class="btn btn--primario" data-reabrir target="_blank" rel="noopener">Abrir o WhatsApp de novo</a>
