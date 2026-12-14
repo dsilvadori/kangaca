@@ -155,6 +155,14 @@ function atualizarSteppers() {
     }
     item.toggleAttribute('data-no-pedido', linhas.some((l) => l.tipo === 'avulso' && l.item === id));
   }
+  // Categoria fechada continua mostrando quantos itens dela já estão no pedido.
+  for (const categoria of $$('[data-categoria]')) {
+    const ids = new Set($$('[data-item]', categoria).map((i) => i.dataset.item!));
+    const qtd = linhas.reduce((soma, l) => soma + (l.tipo === 'avulso' && ids.has(l.item) ? l.qtd : 0), 0);
+    const selo = $('[data-categoria-conta]', categoria);
+    selo.hidden = qtd === 0;
+    selo.textContent = `${qtd} no pedido`;
+  }
 }
 
 /* ---------- Pedido ---------- */

@@ -191,16 +191,28 @@ const perguntas = [
   <section class="secao secao--clara cardapio" id="cardapio" aria-labelledby="cardapio-titulo">
     <p class="sobretitulo">Cardápio completo</p>
     <h2 id="cardapio-titulo">Ou monte item a item</h2>
-    <p class="cardapio__intro">Escolha o tamanho e a quantidade de cada preparação. Dá para juntar kits e itens avulsos no mesmo pedido.</p>
-    <nav class="cardapio__nav" aria-label="Categorias do cardápio">
-      {SECOES.map((s) => <a href={`#${s.id}`}>{s.titulo}</a>)}
-    </nav>
+    <p class="cardapio__intro">
+      Toque numa categoria para abrir os itens e os preços. Dá para juntar kits e itens avulsos no mesmo pedido.
+    </p>
 
     {
       SECOES.map((s) => (
-        <section class="categoria" id={s.id} aria-labelledby={`${s.id}-titulo`}>
-          <h3 id={`${s.id}-titulo`}>{s.titulo}</h3>
-          <p class="categoria__sub">{s.subtitulo}</p>
+        <details class="categoria" id={s.id} data-categoria>
+          <summary class="categoria__cabeca">
+            <span class="categoria__textos">
+              <h3>{s.titulo}</h3>
+              <span class="categoria__sub">{s.subtitulo}</span>
+            </span>
+            <span class="categoria__lado">
+              <span class="categoria__no-pedido" data-categoria-conta hidden></span>
+              <span class="categoria__abrir" aria-hidden="true">
+                <span class="categoria__abrir-ver">Ver {s.grupos.reduce((n, g) => n + g.itens.length, 0)} opções</span>
+                <span class="categoria__abrir-fechar">Fechar</span>
+                <span class="categoria__sinal">+</span>
+              </span>
+            </span>
+          </summary>
+          <div class="categoria__corpo">
           {s.grupos.map((g) => (
             <div class="categoria__grupo">
               {s.grupos.length > 1 && <h4>{g.titulo}</h4>}
@@ -246,7 +258,8 @@ const perguntas = [
               {g.nota && <p class="categoria__nota">{g.nota}</p>}
             </div>
           ))}
-        </section>
+          </div>
+        </details>
       ))
     }
   </section>
@@ -813,46 +826,126 @@ const perguntas = [
     margin: 0.75rem auto 0;
   }
 
-  .cardapio__nav {
-    position: sticky;
-    top: 4.5rem;
-    z-index: 5;
-    display: flex;
-    gap: 0.5rem;
-    max-width: 64rem;
-    margin: 1.75rem auto 0;
-    padding: 0.6rem 0;
-    overflow-x: auto;
-    background: var(--bege-claro);
-    scrollbar-width: none;
-  }
-
-  .cardapio__nav a {
-    flex: none;
-    padding: 0.45rem 1rem;
-    border: 1px solid rgb(14 70 77 / 0.3);
-    border-radius: 999px;
-    font-size: 0.9rem;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
+  /* Cada categoria é um accordion fechado: o cabeçalho inteiro abre, e o botão diz isso. */
   .categoria {
     max-width: 64rem;
-    margin: 2.5rem auto 0;
-    scroll-margin-top: 8.5rem;
+    margin: 1rem auto 0;
+    border: 1px solid rgb(14 70 77 / 0.2);
+    border-radius: 14px;
+    background: #fbf6ee;
+    scroll-margin-top: 5.5rem;
+  }
+
+  .categoria:first-of-type {
+    margin-top: 2rem;
+  }
+
+  .categoria__cabeca {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 1.1rem 1.25rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .categoria__cabeca::-webkit-details-marker {
+    display: none;
+  }
+
+  .categoria__textos {
+    display: grid;
+    gap: 0.2rem;
+    flex: 1 1 18rem;
   }
 
   .categoria h3 {
-    font-size: clamp(1.7rem, 3.5vw, 2.2rem);
+    font-size: clamp(1.5rem, 3.5vw, 2rem);
     color: var(--turquesa-profundo);
   }
 
   .categoria__sub {
-    margin-top: 0.3rem;
     color: var(--turquesa);
     font-family: var(--serif);
-    font-size: 1.1rem;
+    font-size: 1.05rem;
+  }
+
+  .categoria__lado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .categoria__no-pedido {
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: var(--turquesa);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .categoria__abrir {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.5rem 0.4rem 1.1rem;
+    border-radius: 999px;
+    background: var(--turquesa-profundo);
+    color: var(--bege-claro);
+    font-weight: 700;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+
+  .categoria__sinal {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: var(--bege-claro);
+    color: var(--turquesa-profundo);
+    font-size: 1.3rem;
+    line-height: 1;
+    transition: transform 0.2s;
+  }
+
+  .categoria__abrir-fechar,
+  .categoria[open] .categoria__abrir-ver {
+    display: none;
+  }
+
+  .categoria[open] .categoria__abrir-fechar {
+    display: inline;
+  }
+
+  .categoria[open] .categoria__abrir {
+    background: transparent;
+    color: var(--turquesa-profundo);
+    box-shadow: inset 0 0 0 1.5px var(--turquesa-profundo);
+  }
+
+  .categoria[open] .categoria__sinal {
+    transform: rotate(45deg);
+    background: var(--turquesa-profundo);
+    color: var(--bege-claro);
+  }
+
+  .categoria__cabeca:hover .categoria__abrir {
+    filter: brightness(1.15);
+  }
+
+  .categoria__corpo {
+    padding: 0 1.25rem 1.25rem;
+  }
+
+  .categoria__grupo:first-child h4 {
+    margin-top: 0.25rem;
   }
 
   .categoria__grupo h4 {
