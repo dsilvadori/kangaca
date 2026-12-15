@@ -100,6 +100,11 @@ function atualizarMontador() {
     }
   }
 
+  const aviso = $('[data-kit-aviso]', montador);
+  const avisoKit = kit ? buscarKit(kit)?.aviso : undefined;
+  aviso.hidden = !avisoKit;
+  aviso.textContent = avisoKit ? `${buscarKit(kit)!.nome}: ${avisoKit.charAt(0).toLowerCase()}${avisoKit.slice(1)}` : '';
+
   const problemas = problemasDoKit(escolhas, opcoes);
   const faltam = PREPARACOES_KIT - escolhas.length;
   botaoKit.disabled = !kit || problemas.length > 0;

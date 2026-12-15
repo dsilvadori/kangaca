@@ -41,7 +41,7 @@ const perguntas = [
   },
   {
     p: 'Como funcionam os kits?',
-    r: `Cada kit tem ${PREPARACOES_KIT} preparações à sua escolha: 2 proteínas, 1 farofa, 1 arroz festivo, 2 pratos especiais, 1 acompanhamento frio, 1 sobremesa e 1 molho artesanal, além de uma cortesia da casa. Os itens premium (✦) entram no máximo 1 por categoria.`,
+    r: `Cada kit tem ${PREPARACOES_KIT} preparações à sua escolha: 2 proteínas, 1 farofa, 1 arroz festivo, 2 pratos especiais, 1 acompanhamento frio, 1 sobremesa e 1 molho artesanal, além de uma cortesia da casa. Os itens premium (✦) entram no máximo 1 por categoria. No Kit Encontros, para 2 pessoas, a comida vai fatiada e porcionada, não em peça inteira.`,
   },
   {
     p: 'Preciso esquentar a comida?',
@@ -122,6 +122,7 @@ const perguntas = [
                   <span class="kit__serve">{k.serve}</span>
                   <span class="kit__pessoa">{k.porPessoa}</span>
                   <span class="kit__cortesia">Cortesia: {k.cortesia}</span>
+                  {k.aviso && <span class="kit__aviso">{k.aviso}</span>}
                 </span>
               </label>
             ))
@@ -181,6 +182,7 @@ const perguntas = [
       </div>
 
       <div class="montador__fim">
+        <p class="montador__aviso" data-kit-aviso hidden></p>
         <p class="montador__progresso" data-progresso aria-live="polite">Escolha o kit e as {PREPARACOES_KIT} preparações.</p>
         <button class="btn btn--primario" type="submit" data-adicionar-kit disabled>Adicionar kit ao pedido</button>
         <p class="montador__status" role="status" data-kit-status></p>
@@ -659,6 +661,24 @@ const perguntas = [
     grid-column: 1 / -1;
     font-size: 0.9rem;
     color: var(--turquesa);
+  }
+
+  .kit__aviso,
+  .montador__aviso {
+    grid-column: 1 / -1;
+    margin-top: 0.4rem;
+    padding: 0.45rem 0.75rem;
+    border-radius: 8px;
+    background: rgb(168 74 42 / 0.1);
+    color: #7a3219;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .montador__aviso {
+    max-width: 34rem;
+    font-size: 0.95rem;
   }
 
   .montador__grupos {

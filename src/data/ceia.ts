@@ -46,6 +46,8 @@ export interface Kit {
   serve: string;
   porPessoa: string;
   cortesia: string;
+  /** Aviso que aparece no cartão, no montador, no pedido e na mensagem do WhatsApp. */
+  aviso?: string;
 }
 
 export const CEIA = {
@@ -62,7 +64,7 @@ export const CEIA = {
 export type OcasiaoId = (typeof CEIA.ocasioes)[number]['id'];
 
 export const KITS: Kit[] = [
-  { id: 'encontros', nome: 'Kit Encontros', preco: 348, serve: 'Serve 2 pessoas', porPessoa: 'R$ 174 por pessoa', cortesia: 'Um brinde ao encontro' },
+  { id: 'encontros', nome: 'Kit Encontros', preco: 348, serve: 'Serve 2 pessoas', porPessoa: 'R$ 174 por pessoa', cortesia: 'Um brinde ao encontro', aviso: 'A comida vai fatiada e porcionada, não em peça inteira.' },
   { id: 'travessias', nome: 'Kit Travessias', preco: 984, serve: 'Serve 5 a 6 pessoas', porPessoa: 'R$ 164 a 197 por pessoa', cortesia: 'O pão que se partilha' },
   { id: 'ancestral', nome: 'Kit Ancestral', preco: 1848, serve: 'Serve 10 a 12 pessoas', porPessoa: 'R$ 154 a 185 por pessoa', cortesia: 'Herança de Vó' },
 ];
@@ -348,6 +350,7 @@ export function conferirPedido(linhas: Linha[]): { linhas: LinhaConferida[]; tot
           .map((id) => nomeComOpcao(id, linha.opcoes));
         return `${maiuscula(grupo.rotuloKit!)}: ${nomes.join(', ')}`;
       });
+      if (kit.aviso) detalhes.push(`Atenção: ${kit.aviso}`);
       conferidas.push({ descricao: `${kit.nome} (${kit.serve.toLowerCase()})`, detalhes, qtd, unitario: kit.preco, subtotal: kit.preco * qtd });
     } else if (linha.tipo === 'avulso') {
       const achado = ITENS.get(linha.item);
