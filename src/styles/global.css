@@ -712,7 +712,7 @@ html:not(.passou-hero):not(.menu-aberto) .header--sobre-hero:not(.header--logo-f
   display: block;
   padding: 0.35rem 0;
   font-family: var(--serif);
-  font-size: clamp(2rem, 9vw, 2.75rem);
+  font-size: clamp(1.6rem, 7.5vw, 2.25rem);
   line-height: 1.2;
   text-decoration: none;
 }

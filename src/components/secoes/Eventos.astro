@@ -15,6 +15,8 @@ interface Props {
   motivo?: Motivo;
   /** Mostra o atalho para a página de confraternização de fim de ano. */
   linkConfra?: boolean;
+  /** Mostra o atalho para a página de encomendas da Ceia de Natal e Réveillon. */
+  linkCeia?: boolean;
 }
 
 const {
@@ -25,6 +27,7 @@ const {
   campanha = '',
   motivo = 'evento',
   linkConfra = false,
+  linkCeia = false,
 } = Astro.props;
 
 const incluso = [
@@ -59,6 +62,15 @@ const incluso = [
           <a class="eventos__destaque" href="/confraternizacao-fim-de-ano/" data-reveal>
             <span class="eventos__destaque-rotulo">Fim de ano</span>
             <span class="eventos__destaque-texto">Vai fazer a confraternização da empresa ou da turma? Veja nosso especial de fim de ano</span>
+            <span class="eventos__destaque-seta" aria-hidden="true">→</span>
+          </a>
+        )
+      }
+      {
+        linkCeia && (
+          <a class="eventos__destaque" href="/ceia-de-natal-e-reveillon/" data-reveal>
+            <span class="eventos__destaque-rotulo">Natal e Réveillon</span>
+            <span class="eventos__destaque-texto">Encomende a Ceia de Encontros: pratos prontos para retirar e servir em casa</span>
             <span class="eventos__destaque-seta" aria-hidden="true">→</span>
           </a>
         )
